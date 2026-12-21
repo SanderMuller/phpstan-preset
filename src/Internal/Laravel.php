@@ -1,0 +1,69 @@
+<?php declare(strict_types=1);
+
+namespace SanderMuller\PhpstanPreset\Internal;
+
+use SanderMuller\PhpstanPhpConfig\PHPStanConfig;
+
+/**
+ * Larastan's parameters and the fixes for Laravel false positives that have no project name in
+ * them.
+ *
+ * @internal
+ */
+final class Laravel
+{
+    public const string LARASTAN = 'larastan/larastan';
+
+    /**
+     * Larastan declares Eloquent builder methods as static, and Larastan 3.12 also reports the
+     * methods the builder forwards to the query builder and Request macros such as validate().
+     * strict-rules then flags every normal instance call (RivalByte, productaivideo).
+     */
+    public const string DYNAMIC_CALL_MESSAGE = <<<'REGEX'
+        #^Dynamic call to static method Illuminate\\(Database\\Eloquent\\Builder|Http\\Request)\b#
+        REGEX;
+
+    /**
+     * The skeleton's config files call array_filter() without a callback (catalog-tagging).
+     */
+    private const array SKELETON_CONFIG_FILES = ['config/app.php', 'config/database.php'];
+
+    public static function apply(PHPStanConfig $config, Context $context): void
+    {
+        self::skeletonConfig($config, $context);
+
+        if (! $context->loads(self::LARASTAN)) {
+            return;
+        }
+
+        if ($context->isApp()) {
+            $config->withParameters([
+                'noEnvCallsOutsideOfConfig' => true,
+                'checkModelProperties' => true,
+                'checkModelAppends' => true,
+                'checkOctaneCompatibility' => false,
+                'checkConfigTypes' => true,
+            ]);
+        }
+
+        // Larastan can leave LARAVEL_VERSION undefined and then crash (larastan#2480).
+        $config->withBootstrapFiles([dirname(__DIR__, 2) . '/resources/phpstan-bootstrap.php']);
+
+        if ($context->loads('phpstan/phpstan-strict-rules')) {
+            $config->withIgnoredError(identifier: 'staticMethod.dynamicCall', message: self::DYNAMIC_CALL_MESSAGE, reportUnmatched: false);
+        }
+    }
+
+    private static function skeletonConfig(PHPStanConfig $config, Context $context): void
+    {
+        if (! $context->isApp() || ! $context->loads('phpstan/phpstan-strict-rules') || ! $context->project->isInstalled('laravel/framework')) {
+            return;
+        }
+
+        $files = array_values(array_filter(self::SKELETON_CONFIG_FILES, $context->exists(...)));
+
+        if ($files !== []) {
+            $config->withIgnoredError(identifier: 'arrayFilter.strict', paths: $files, reportUnmatched: false);
+        }
+    }
+}
