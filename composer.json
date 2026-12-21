@@ -23,7 +23,7 @@
         "phpstan/phpstan": "~2.4.0",
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpstan/phpstan-strict-rules": "^2.0",
-        "sandermuller/phpstan-php-config": "^1.0@dev",
+        "sandermuller/phpstan-php-config": "^1.0",
         "spaze/phpstan-disallowed-calls": "^4.9",
         "tomasvotruba/cognitive-complexity": "^1.0",
         "tomasvotruba/type-coverage": "^2.3.6"
@@ -114,17 +114,5 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true,
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../phpstan-php-config",
-            "options": {
-                "symlink": true,
-                "versions": {
-                    "sandermuller/phpstan-php-config": "1.0.x-dev"
-                }
-            }
-        }
-    ]
+    "prefer-stable": true
 }
