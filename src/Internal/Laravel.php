@@ -31,6 +31,19 @@ final class Laravel
         REGEX;
 
     /**
+     * env() can return a bool, and the skeleton's config/filesystems.php passes APP_URL to rtrim().
+     */
+    public const string APP_URL_MESSAGE = '#^Parameter \#1 \$string of function rtrim expects string, bool\|string given\.$#';
+
+    /**
+     * `make:factory` writes `@return array<string, mixed>`, and both extensions type the parent with
+     * the model's property names. Only that docblock is ignored, not another return type.
+     */
+    public const string FACTORY_DEFINITION_MESSAGE = <<<'REGEX'
+        #^Return type \(array<string, mixed>\) of method .+::definition\(\) should be compatible with return type \(array<model property of .+, mixed>\) of method Illuminate\\Database\\Eloquent\\Factories\\Factory<.+>::definition\(\)$#
+        REGEX;
+
+    /**
      * The skeleton's config files call array_filter() without a callback (catalog-tagging).
      */
     private const array SKELETON_CONFIG_FILES = ['config/app.php', 'config/database.php'];
@@ -38,6 +51,7 @@ final class Laravel
     public static function apply(PHPStanConfig $config, Context $context): void
     {
         self::skeletonConfig($config, $context);
+        self::skeletonTypes($config, $context);
 
         if ($context->isApp() && $context->loads(self::PHPSTAN_LARAVEL)) {
             $config->withParameters(['laravel' => [
@@ -79,6 +93,24 @@ final class Laravel
 
         if ($files !== []) {
             $config->withIgnoredError(identifier: 'arrayFilter.strict', paths: $files, reportUnmatched: false);
+        }
+    }
+
+    /**
+     * Larastan and phpstan-laravel type env() and the factories; without them PHPStan reports neither.
+     */
+    private static function skeletonTypes(PHPStanConfig $config, Context $context): void
+    {
+        if (! $context->isApp() || (! $context->loads(self::LARASTAN) && ! $context->loads(self::PHPSTAN_LARAVEL))) {
+            return;
+        }
+
+        if ($context->exists('config/filesystems.php')) {
+            $config->withIgnoredError(identifier: 'argument.type', message: self::APP_URL_MESSAGE, paths: ['config/filesystems.php'], reportUnmatched: false);
+        }
+
+        if ($context->exists('database/factories')) {
+            $config->withIgnoredError(identifier: 'method.childReturnType', message: self::FACTORY_DEFINITION_MESSAGE, paths: ['database/factories'], reportUnmatched: false);
         }
     }
 }

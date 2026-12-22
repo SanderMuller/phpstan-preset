@@ -62,7 +62,7 @@ it('matches every Laravel ignore of the preset', function (): void {
 
         // The preset sets reportUnmatched: false; a wrong pattern would then fail silently.
         foreach ($config['parameters']['ignoreErrors'] as $index => $entry) {
-            if (in_array($entry['identifier'] ?? null, ['staticMethod.dynamicCall', 'arrayFilter.strict'], true)) {
+            if (in_array($entry['identifier'] ?? null, ['staticMethod.dynamicCall', 'arrayFilter.strict', 'argument.type', 'method.childReturnType'], true)) {
                 $config['parameters']['ignoreErrors'][$index]['reportUnmatched'] = true;
             }
         }

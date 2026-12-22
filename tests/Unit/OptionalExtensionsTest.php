@@ -172,6 +172,39 @@ describe('the skeleton config ignore', function (): void {
     ]);
 });
 
+describe('the skeleton type ignores', function (): void {
+    it('ignores the APP_URL and factory docblock errors on the files that exist', function (string $extension): void {
+        PresetHarness::touch($this->root, 'config/filesystems.php', 'database/factories/UserFactory.php');
+
+        expect(PresetHarness::ignores(presetWith(Profile::App, $this->root, [$extension])))->toContain(
+            ['identifier' => 'argument.type', 'message' => Laravel::APP_URL_MESSAGE, 'paths' => [$this->root . '/config/filesystems.php'], 'reportUnmatched' => false],
+            ['identifier' => 'method.childReturnType', 'message' => Laravel::FACTORY_DEFINITION_MESSAGE, 'paths' => [$this->root . '/database/factories'], 'reportUnmatched' => false],
+        );
+    })->with(['larastan/larastan', 'calebdw/phpstan-laravel']);
+
+    it('adds nothing without the files, a Laravel extension or the app profile', function (Profile $profile, bool $files, bool $larastan): void {
+        if ($files) {
+            PresetHarness::touch($this->root, 'config/filesystems.php', 'database/factories/UserFactory.php');
+        }
+
+        expect(PresetHarness::ignoredIdentifiers(presetWith($profile, $this->root, $larastan ? ['larastan/larastan'] : [])))
+            ->not->toContain('argument.type')
+            ->not->toContain('method.childReturnType');
+    })->with([
+        'no files' => [Profile::App, false, true],
+        'no Laravel extension' => [Profile::App, true, false],
+        'package profile' => [Profile::Package, true, true],
+    ]);
+
+    it('keeps other errors on the same files', function (string $pattern, string $message): void {
+        expect(preg_match($pattern, $message))->toBe(0);
+    })->with([
+        'another function' => [Laravel::APP_URL_MESSAGE, 'Parameter #1 $string of function trim expects string, bool|string given.'],
+        'null given' => [Laravel::APP_URL_MESSAGE, 'Parameter #1 $string of function rtrim expects string, bool|string|null given.'],
+        'another return type' => [Laravel::FACTORY_DEFINITION_MESSAGE, 'Return type (array<int, mixed>) of method UserFactory::definition() should be compatible with return type (array<model property of User, mixed>) of method Illuminate\\Database\\Eloquent\\Factories\\Factory<User>::definition()'],
+    ]);
+});
+
 describe('hihaho/phpstan-rules', function (): void {
     beforeEach(function (): void {
         $this->hihaho = $this->root . '/vendor/hihaho/phpstan-rules';
