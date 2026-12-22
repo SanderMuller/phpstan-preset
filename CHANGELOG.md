@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## v2.4.4 - 2026-12-22
+
+A new Laravel app now starts with 0 PHPStan errors. `Preset::app()` ignores two errors that Larastan and `calebdw/phpstan-laravel` report in Laravel's own skeleton files:
+
+- `rtrim(env('APP_URL', ...))` in `config/filesystems.php`
+- the generated `@return array<string, mixed>` on a factory's `definition()` in `database/factories`
+
+Both ignores match the exact message, so other errors in those files are still reported. You can remove your own ignores and baseline entries for these two. A baseline entry that now matches nothing makes PHPStan fail until you remove it. Packages see no change.
+
+**Full Changelog**: https://github.com/SanderMuller/phpstan-preset/compare/v2.4.3...v2.4.4
+
 ## v2.4.3 - 2026-12-22
 
 The preset now brings the PHPUnit and Mockery extensions, and turns on three more type-perfect checks. An app or package can get new errors after this update.
