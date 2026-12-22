@@ -27,7 +27,7 @@ function loaded(string $package): bool
  */
 function analyseFixture(string $fixture, string $config): array
 {
-    $project = FixtureProject::create($fixture, vendor: $fixture === 'package-project');
+    $project = FixtureProject::create($fixture, vendor: str_starts_with($fixture, 'package-'));
 
     try {
         $project->writeConfig($config);
@@ -128,3 +128,10 @@ it('loads each README example', function (string $example): void {
     expect($process->getExitCode())->toBe(0, $process->getOutput() . $process->getErrorOutput())
         ->and(json_decode($process->getOutput(), associative: true))->toBeArray();
 })->with(readmeExamples())->skip(! loaded('symplify/phpstan-rules') || ! loaded(Hihaho::PACKAGE), 'Needs the leg with symplify and hihaho.');
+
+it("ignores a package test that uses its own internal API, and still reports another package's", function (): void {
+    $result = analyseFixture('package-internal', 'return Preset::package(__DIR__)->build();');
+
+    expect($result['errors'])->toBeEmpty()
+        ->and($result['messages'])->toBe(['tests/InternalTest.php: Instantiation of internal class Vendor\\Lib\\Thing. [new.internalClass]']);
+})->skip(! ComposerProject::current()->isInstalled('orchestra/testbench'), "The fixture's Testbench test needs orchestra/testbench.");

@@ -60,7 +60,7 @@
         "phpstan/phpstan-mockery": "Mockery-aware analysis; needs no settings"
     },
     "conflict": {
-        "hihaho/phpstan-rules": "<4.0",
+        "hihaho/phpstan-rules": "<4.2",
         "larastan/larastan": "<3.4",
         "mockery/mockery": "<1.6.13",
         "rector/type-perfect": "*",

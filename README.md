@@ -50,7 +50,7 @@ Each extension is configured only when extension-installer loads it:
 | cognitive-complexity | class 80, function 20 |
 | spaze/phpstan-disallowed-calls | the dangerous, execution and insecure call sets |
 | symplify/phpstan-rules | all sets off, 11 hand-picked rules |
-| larastan/larastan | app: turns on `checkModelProperties`, `checkModelAppends`, `checkConfigTypes`, `noEnvCallsOutsideOfConfig`. Both: a bootstrap file that defines `LARAVEL_VERSION` when Larastan does not |
+| larastan/larastan | app: turns on `checkModelProperties`, `checkModelAppends`, `checkConfigTypes`, `noEnvCallsOutsideOfConfig`. Both: a bootstrap file that defines `LARAVEL_VERSION` when Larastan does not, from `Application::VERSION` or else from the installed laravel/framework version |
 | hihaho/phpstan-rules | from 4.2: `facade-spy` (with Mockery), `carbon-strict-mode` (with Carbon); app: the named-argument manifest (with hihaho/rector-rules), `routeFiles` and `routeBindingProviders` derived from `routes/` and `app/Providers/` |
 
 <details>
@@ -61,6 +61,8 @@ Each extension is configured only when extension-installer loads it:
 | `trait.unused` | always |
 | `method.internalClass` in `tests/*` (Pest's expectation API) | always |
 | `staticMethod.alreadyNarrowedType`, `method.alreadyNarrowedType` in `tests/*` | app |
+| Use of the package's own `@internal` API in `tests/*`, matched on the namespaces in `autoload.psr-4`. Another package's internal API is still reported | package |
+| `method.nonObject` on Testbench's `Application\|null` `$this->app` in `tests/*` | package with orchestra/testbench |
 | `symplify.noDynamicName` in `tests/*` | symplify |
 | `staticMethod.dynamicCall` on the Eloquent builder and `Request` | Larastan with strict-rules |
 | `arrayFilter.strict` in `config/app.php` and `config/database.php` | app with strict-rules and laravel/framework |

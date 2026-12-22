@@ -1,0 +1,8 @@
+{
+    "name": "acme/greeting",
+    "autoload": {
+        "psr-4": {
+            "Acme\\Greeting\\": "src/"
+        }
+    }
+}
