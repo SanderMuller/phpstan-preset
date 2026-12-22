@@ -83,7 +83,9 @@ Remove a default with a `without*()` method. Each throws when nothing matches, s
 return Preset::app()
     ->withoutRules([Symplify\PHPStanRules\Rules\NoGlobalConstRule::class])
     ->withoutIncludes(['vendor/hihaho/phpstan-rules/presets/carbon-strict-mode.neon'])
-    ->withParameters(['cognitive_complexity' => ['function' => 30]])
+    ->withParameters([
+        'cognitive_complexity' => ['function' => 30],
+    ])
     ->build();
 ```
 
@@ -95,8 +97,13 @@ Replace a list the preset set, such as `routeFiles`, with `withParameters([...],
 
 ```php
 return Preset::app()
-    ->withIncludes(['vendor/hihaho/phpstan-rules/presets/artisan-pending-command.neon'])
-    ->withParameters(['unescapedHtml' => ['namespaces' => ['App']], 'swallowedException' => ['namespaces' => ['App']]])
+    ->withIncludes([
+        'vendor/hihaho/phpstan-rules/presets/artisan-pending-command.neon',
+    ])
+    ->withParameters([
+        'unescapedHtml' => ['namespaces' => ['App']],
+        'swallowedException' => ['namespaces' => ['App']],
+    ])
     ->build();
 ```
 
