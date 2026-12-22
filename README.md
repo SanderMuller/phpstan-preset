@@ -12,7 +12,7 @@ Every project copies the same PHPStan setup into its `phpstan.neon.dist`: the ex
 composer require --dev sandermuller/phpstan-preset:^2.4
 ```
 
-Requires PHP 8.4. The preset brings PHPStan 2.4 and the extensions every project uses: strict-rules, deprecation-rules, type-coverage, cognitive-complexity and spaze/phpstan-disallowed-calls. Remove them from your own `composer.json`, unless you pin a narrower version on purpose. `phpstan/extension-installer` must be allowed in `config.allow-plugins`, or the preset throws.
+Requires PHP 8.4. The preset brings PHPStan 2.4 and the extensions every project uses: strict-rules, deprecation-rules, phpstan-phpunit, phpstan-mockery, type-coverage, cognitive-complexity and spaze/phpstan-disallowed-calls. Remove them from your own `composer.json`, unless you pin a narrower version on purpose. `phpstan/extension-installer` must be allowed in `config.allow-plugins`, or the preset throws.
 
 ## Usage
 
@@ -46,7 +46,7 @@ Each extension is configured only when extension-installer loads it:
 | Extension | What the preset sets |
 |---|---|
 | phpstan-strict-rules | `allRules: true` |
-| type-coverage | 100% return, param, property and constant types; type-perfect `null_over_false`, `narrow_return`, `narrow_param` |
+| type-coverage | 100% return, param, property and constant types; type-perfect `null_over_false`, `narrow_return`, `narrow_param`, `no_param_type_removal`, `no_isset_on_object`, `no_empty_on_object` |
 | cognitive-complexity | class 80, function 20 |
 | spaze/phpstan-disallowed-calls | the dangerous, execution and insecure call sets |
 | symplify/phpstan-rules | all sets off, 11 hand-picked rules |
@@ -72,7 +72,7 @@ Each extension is configured only when extension-installer loads it:
 
 ## What your config still owns
 
-- The optional extensions, such as `larastan/larastan`, `symplify/phpstan-rules`, `hihaho/phpstan-rules` and `phpstan/phpstan-phpunit`. Require them yourself: extension-installer loads them, and the preset configures the ones in the table above.
+- The optional extensions, such as `larastan/larastan`, `symplify/phpstan-rules` and `hihaho/phpstan-rules`. Require them yourself: extension-installer loads them, and the preset configures the ones in the table above.
 - Paths outside the defaults, with `withPaths()` (replaces) or `withExcludePaths()` (appends).
 - Ignores that name your own classes, files or messages, and your baseline.
 - Exceptions to the 100% type coverage, with `withParameters(['type_coverage' => [...]])`.

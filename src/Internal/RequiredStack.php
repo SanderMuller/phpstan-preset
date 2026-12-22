@@ -31,7 +31,14 @@ final class RequiredStack
             // type-coverage 2.3 and later bundles type-perfect. No "declare" key: it is a no-op.
             $config->withParameters([
                 'type_coverage' => ['return' => 100, 'param' => 100, 'property' => 100, 'constant' => 100],
-                'type_perfect' => ['null_over_false' => true, 'narrow_return' => true, 'narrow_param' => true],
+                'type_perfect' => [
+                    'null_over_false' => true,
+                    'narrow_return' => true,
+                    'narrow_param' => true,
+                    'no_param_type_removal' => true,
+                    'no_isset_on_object' => true,
+                    'no_empty_on_object' => true,
+                ],
             ]);
         }
 

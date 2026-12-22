@@ -110,7 +110,14 @@ describe('required stack', function (): void {
         expect(PresetHarness::parameters($config))->toMatchArray([
             'strictRules' => ['allRules' => true],
             'type_coverage' => ['return' => 100, 'param' => 100, 'property' => 100, 'constant' => 100],
-            'type_perfect' => ['null_over_false' => true, 'narrow_return' => true, 'narrow_param' => true],
+            'type_perfect' => [
+                'null_over_false' => true,
+                'narrow_return' => true,
+                'narrow_param' => true,
+                'no_param_type_removal' => true,
+                'no_isset_on_object' => true,
+                'no_empty_on_object' => true,
+            ],
             'cognitive_complexity' => ['class' => 80, 'function' => 20],
         ])->and(PresetHarness::includes($config))->toContain(
             $spaze . '/disallowed-dangerous-calls.neon',

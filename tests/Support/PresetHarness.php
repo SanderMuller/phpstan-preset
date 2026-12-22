@@ -22,6 +22,8 @@ final class PresetHarness
     public const array REQUIRED_STACK = [
         'phpstan/phpstan-strict-rules',
         'phpstan/phpstan-deprecation-rules',
+        'phpstan/phpstan-mockery',
+        'phpstan/phpstan-phpunit',
         'tomasvotruba/type-coverage',
         'tomasvotruba/cognitive-complexity',
         'spaze/phpstan-disallowed-calls',
