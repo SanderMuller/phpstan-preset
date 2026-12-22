@@ -67,6 +67,8 @@ Each extension is configured only when extension-installer loads it:
 | `symplify.noDynamicName` in `tests/*` | symplify |
 | `staticMethod.dynamicCall` on the Eloquent builder and `Request` | Larastan with strict-rules |
 | `arrayFilter.strict` in `config/app.php` and `config/database.php` | app with strict-rules and laravel/framework |
+| `argument.type` on `rtrim(env('APP_URL', ...))` in `config/filesystems.php` | app with Larastan or phpstan-laravel |
+| `method.childReturnType` on a factory's `definition()` with the generated `@return array<string, mixed>` | app with Larastan or phpstan-laravel |
 
 </details>
 
