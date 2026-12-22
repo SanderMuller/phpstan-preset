@@ -45,8 +45,10 @@ final class Base
         }
 
         if ($context->isApp()) {
-            // A test may assert a value PHPStan already knows, such as the skeleton's assertTrue(true).
             $config
+                // No other project uses an app's code, so PHPStan can report more of it.
+                ->withParameters(['projectType' => 'closed'])
+                // A test may assert a value PHPStan already knows, such as the skeleton's assertTrue(true).
                 ->withIgnoredError(identifier: 'staticMethod.alreadyNarrowedType', paths: ['tests/*'], reportUnmatched: false)
                 ->withIgnoredError(identifier: 'method.alreadyNarrowedType', paths: ['tests/*'], reportUnmatched: false);
         }

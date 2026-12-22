@@ -53,7 +53,7 @@
     },
     "suggest": {
         "larastan/larastan": "Laravel analysis; the preset adds its parameters, its bootstrap file and the Laravel ignores",
-        "calebdw/phpstan-laravel": "Laravel analysis in place of Larastan; the preset writes no settings for it",
+        "calebdw/phpstan-laravel": "Laravel analysis in place of Larastan; the preset sets its model property and static macro parameters",
         "symplify/phpstan-rules": "The preset turns its rule sets off and adds 11 hand-picked rules",
         "hihaho/phpstan-rules": "The preset adds its facade-spy and carbon-strict-mode presets and the route parameters",
         "phpstan/phpstan-phpunit": "PHPUnit-aware analysis; needs no settings",

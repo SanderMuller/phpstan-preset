@@ -2,17 +2,24 @@
 
 namespace SanderMuller\PhpstanPreset\Internal;
 
+use Illuminate\Database\Eloquent\Builder as EloquentQueryBuilder;
+use Illuminate\Database\Eloquent\Model;
 use SanderMuller\PhpstanPhpConfig\PHPStanConfig;
 
 /**
- * Larastan's parameters and the fixes for Laravel false positives that have no project name in
- * them.
+ * The parameters of Larastan and of calebdw/phpstan-laravel, and the fixes for Laravel false
+ * positives that have no project name in them.
  *
  * @internal
  */
 final class Laravel
 {
     public const string LARASTAN = 'larastan/larastan';
+
+    /**
+     * A fork of Larastan with parameters of its own.
+     */
+    public const string PHPSTAN_LARAVEL = 'calebdw/phpstan-laravel';
 
     /**
      * Larastan declares Eloquent builder methods as static, and Larastan 3.12 also reports the
@@ -31,6 +38,14 @@ final class Laravel
     public static function apply(PHPStanConfig $config, Context $context): void
     {
         self::skeletonConfig($config, $context);
+
+        if ($context->isApp() && $context->loads(self::PHPSTAN_LARAVEL)) {
+            $config->withParameters(['laravel' => [
+                'modelPropertyType' => true,
+                // Macros on these are called statically too, such as User::someMacro().
+                'staticMacroClasses' => [Model::class, EloquentQueryBuilder::class],
+            ]]);
+        }
 
         if (! $context->loads(self::LARASTAN)) {
             return;

@@ -9,15 +9,17 @@ use SanderMuller\PhpstanPhpConfig\PHPStanConfig;
 use SplFileInfo;
 
 /**
- * hihaho/phpstan-rules: two presets on by default, the named-argument manifest for apps, and the
- * route parameters its return-type extension reads. Every file is included only when the
- * installed version has it.
+ * hihaho/phpstan-rules: two presets on by default, and for apps the named-argument manifest, the
+ * route parameters its return-type extension reads and the rules that need the app's namespace.
+ * Every file is included only when the installed version has it.
  *
  * @internal
  */
 final class Hihaho
 {
     public const string PACKAGE = 'hihaho/phpstan-rules';
+
+    private const string APP_NAMESPACE = 'App';
 
     /**
      * Route files that register no HTTP routes.
@@ -74,6 +76,25 @@ final class Hihaho
         if ($providers !== []) {
             // hihaho reads no binding from a provider that declares none, so every provider is safe.
             $config->withParameters(['routeBindingProviders' => $providers]);
+        }
+
+        self::namespaceRules($config, $context);
+    }
+
+    /**
+     * These rules report nothing until they get a namespace.
+     */
+    private static function namespaceRules(PHPStanConfig $config, Context $context): void
+    {
+        if (! in_array(self::APP_NAMESPACE . '\\', $context->ownNamespaces(), strict: true)) {
+            return;
+        }
+
+        $namespaces = ['namespaces' => [self::APP_NAMESPACE]];
+        $config->withParameters(['swallowedException' => $namespaces, 'unescapedHtml' => $namespaces]);
+
+        if ($context->project->isInstalled('livewire/livewire')) {
+            $config->withParameters(['unlockedLivewireIdProperty' => $namespaces]);
         }
     }
 

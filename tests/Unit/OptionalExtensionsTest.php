@@ -1,5 +1,7 @@
 <?php declare(strict_types=1);
 
+use Illuminate\Database\Eloquent\Builder as EloquentQueryBuilder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Application;
 use SanderMuller\PhpstanPreset\Internal\Laravel;
 use SanderMuller\PhpstanPreset\Internal\LoadedExtensions;
@@ -129,6 +131,22 @@ describe('larastan/larastan', function (): void {
     });
 });
 
+describe('calebdw/phpstan-laravel', function (): void {
+    it('sets its model and macro parameters for an app', function (): void {
+        expect(PresetHarness::parameters(presetWith(Profile::App, $this->root, ['calebdw/phpstan-laravel']))['laravel'])
+            ->toBe(['modelPropertyType' => true, 'staticMacroClasses' => [Model::class, EloquentQueryBuilder::class]]);
+    });
+
+    it('sets nothing for a package, or when it is not loaded', function (Profile $profile, bool $loaded): void {
+        $config = presetWith($profile, $this->root, $loaded ? ['calebdw/phpstan-laravel'] : [], ['calebdw/phpstan-laravel']);
+
+        expect(PresetHarness::parameters($config))->not->toHaveKey('laravel');
+    })->with([
+        'package' => [Profile::Package, true],
+        'not loaded' => [Profile::App, false],
+    ]);
+});
+
 describe('the skeleton config ignore', function (): void {
     it('ignores arrayFilter.strict on the skeleton config files that exist', function (): void {
         PresetHarness::touch($this->root, 'config/app.php');
@@ -233,12 +251,25 @@ describe('hihaho/phpstan-rules', function (): void {
         'app without them' => [Profile::App, false],
     ]);
 
-    it('leaves the unescapedHtml and swallowedException rules inert', function (): void {
-        PresetHarness::touch($this->root, 'routes/web.php');
+    it('points the namespace rules at App, and the Livewire rule only with Livewire', function (): void {
+        file_put_contents($this->root . '/composer.json', '{"autoload": {"psr-4": {"App\\\\": "app/"}}}');
+        $app = ['namespaces' => ['App']];
 
-        expect(PresetHarness::parameters(presetWith(Profile::App, $this->root, ['hihaho/phpstan-rules'])))
-            ->not->toHaveKey('unescapedHtml')->not->toHaveKey('swallowedException');
+        expect(PresetHarness::parameters(presetWith(Profile::App, $this->root, ['hihaho/phpstan-rules'], ['livewire/livewire'])))
+            ->toMatchArray(['swallowedException' => $app, 'unescapedHtml' => $app, 'unlockedLivewireIdProperty' => $app])
+            ->and(PresetHarness::parameters(presetWith(Profile::App, $this->root, ['hihaho/phpstan-rules'])))
+            ->toHaveKey('swallowedException')->not->toHaveKey('unlockedLivewireIdProperty');
     });
+
+    it('leaves the namespace rules inert for a package and for an app without the App namespace', function (Profile $profile, string $namespace): void {
+        file_put_contents($this->root . '/composer.json', json_encode(['autoload' => ['psr-4' => [$namespace => 'app/']]]));
+
+        expect(PresetHarness::parameters(presetWith($profile, $this->root, ['hihaho/phpstan-rules'], ['livewire/livewire'])))
+            ->not->toHaveKey('swallowedException')->not->toHaveKey('unescapedHtml')->not->toHaveKey('unlockedLivewireIdProperty');
+    })->with([
+        'package' => [Profile::Package, 'App\\'],
+        'app with another namespace' => [Profile::App, 'Acme\\'],
+    ]);
 
     it('lets a repo remove a default preset by its vendor path', function (): void {
         PresetHarness::touch($this->root, 'vendor/hihaho/phpstan-rules/presets/carbon-strict-mode.neon');
