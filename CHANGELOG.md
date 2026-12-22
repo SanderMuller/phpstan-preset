@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## v2.4.2 - 2026-12-22
+
+`Preset::app()` sets more by default. An app can get new errors after this update; packages see no change.
+
+- `projectType` is `closed`.
+- With `hihaho/phpstan-rules` and an `App\` namespace, `swallowedException` and `unescapedHtml` check `App`. With Livewire installed, `unlockedLivewireIdProperty` does too.
+- With `calebdw/phpstan-laravel`, `laravel.modelPropertyType` is on, and Eloquent's `Model` and `Builder` are in `laravel.staticMacroClasses`.
+
+The preset now requires `sandermuller/phpstan-php-config` 1.3, which adds `identifiers` to `withIgnoredError()` and adds `withStubbedMethods()`.
+
+Remove these settings from your own `phpstan.php` if you have them. To turn a namespace rule off:
+
+```php
+->withParameters(['swallowedException' => ['namespaces' => []]], replace: true)
+```
+
+**Full Changelog**: https://github.com/SanderMuller/phpstan-preset/compare/v2.4.1...v2.4.2
+
 ## v2.4.1 - 2026-12-22
 
 Fewer ignores in a package's own `phpstan.php`.
