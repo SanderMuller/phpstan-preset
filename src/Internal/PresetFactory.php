@@ -24,6 +24,7 @@ final class PresetFactory
         $config = PHPStanConfig::configure($root);
 
         Base::apply($config, $context);
+        PackageTests::apply($config, $context);
         RequiredStack::apply($config, $context);
         Symplify::apply($config, $context);
         Laravel::apply($config, $context);
