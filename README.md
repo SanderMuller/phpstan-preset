@@ -39,7 +39,7 @@ For a Composer package, use `Preset::package()`. Each factory returns a [`PHPSta
 
 ## What the presets set up
 
-Both profiles: level `max`, bleeding edge, `phpstan-baseline.neon` when it exists, `tmpDir` `.cache/phpstan`, a PhpStorm `editorUrl`, `treatPhpDocTypesAsCertain: false`, and the five `checkTooWide…` and `report…` flags that no level turns on. Paths are each of `app`, `config`, `database`, `routes`, `tests` (app) or `src`, `tests`, `workbench` (package) that exists. The app profile excludes `bootstrap/cache` and `.cache`.
+Both profiles: level `max`, bleeding edge, `phpstan-baseline.neon` when it exists, `tmpDir` `.cache/phpstan`, a PhpStorm `editorUrl`, `treatPhpDocTypesAsCertain: false`, and the five `checkTooWide…` and `report…` flags that no level turns on. Paths are each of `app`, `config`, `database`, `routes`, `tests` (app) or `src`, `tests`, `workbench` (package) that exists. The app profile excludes `bootstrap/cache` and `.cache`, and sets `projectType: closed`.
 
 Each extension is configured only when extension-installer loads it:
 
@@ -51,7 +51,8 @@ Each extension is configured only when extension-installer loads it:
 | spaze/phpstan-disallowed-calls | the dangerous, execution and insecure call sets |
 | symplify/phpstan-rules | all sets off, 11 hand-picked rules |
 | larastan/larastan | app: turns on `checkModelProperties`, `checkModelAppends`, `checkConfigTypes`, `noEnvCallsOutsideOfConfig`. Both: a bootstrap file that defines `LARAVEL_VERSION` when Larastan does not, from `Application::VERSION` or else from the installed laravel/framework version |
-| hihaho/phpstan-rules | from 4.2: `facade-spy` (with Mockery), `carbon-strict-mode` (with Carbon); app: the named-argument manifest (with hihaho/rector-rules), `routeFiles` and `routeBindingProviders` derived from `routes/` and `app/Providers/` |
+| calebdw/phpstan-laravel | app: `laravel.modelPropertyType: true`, and Eloquent's `Model` and `Builder` in `laravel.staticMacroClasses` |
+| hihaho/phpstan-rules | from 4.2: `facade-spy` (with Mockery), `carbon-strict-mode` (with Carbon); app: the named-argument manifest (with hihaho/rector-rules), `routeFiles` and `routeBindingProviders` derived from `routes/` and `app/Providers/`; for an app with the `App\` namespace, `swallowedException`, `unescapedHtml` and (with Livewire) `unlockedLivewireIdProperty` check `App` |
 
 <details>
 <summary>The ignores the preset adds</summary>
@@ -75,7 +76,7 @@ Each extension is configured only when extension-installer loads it:
 - Paths outside the defaults, with `withPaths()` (replaces) or `withExcludePaths()` (appends).
 - Ignores that name your own classes, files or messages, and your baseline.
 - Exceptions to the 100% type coverage, with `withParameters(['type_coverage' => [...]])`.
-- The opt-in hihaho presets and rule families below.
+- The opt-in hihaho presets below.
 
 ## Changing a default
 
@@ -91,6 +92,8 @@ return Preset::app()
     ->build();
 ```
 
+Turn off a hihaho namespace rule by replacing its value, for example `withParameters(['swallowedException' => ['namespaces' => []]], replace: true)`.
+
 Replace a list the preset set, such as `routeFiles`, with `withParameters([...], replace: true)`. hihaho reads `routeFiles` relative to the working directory, so give absolute paths: `__DIR__ . '/routes/web.php'`.
 
 `carbon-strict-mode` types Carbon's `create()` and `createFromFormat()` families as never null. That holds only while Carbon's strict mode stays on, which is its default, and no Carbon subclass sets `$createFromFormatFunction`. If your code calls `useStrictMode(false)` or sets `'strictMode' => false`, remove the include as shown above, or PHPStan misses real nulls.
@@ -101,10 +104,6 @@ Replace a list the preset set, such as `routeFiles`, with `withParameters([...],
 return Preset::app()
     ->withIncludes([
         'vendor/hihaho/phpstan-rules/presets/artisan-pending-command.neon',
-    ])
-    ->withParameters([
-        'unescapedHtml' => ['namespaces' => ['App']],
-        'swallowedException' => ['namespaces' => ['App']],
     ])
     ->build();
 ```

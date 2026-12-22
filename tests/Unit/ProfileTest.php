@@ -132,3 +132,14 @@ describe('required stack', function (): void {
         ['spaze/phpstan-disallowed-calls', 'disallowed-'],
     ]);
 });
+
+it('closes the project type for an app and leaves it alone for a package', function (): void {
+    $root = PresetHarness::temporaryRoot();
+
+    try {
+        expect(PresetHarness::parameters(PresetHarness::config(Profile::App, $root))['projectType'])->toBe('closed')
+            ->and(PresetHarness::parameters(PresetHarness::config(Profile::Package, $root)))->not->toHaveKey('projectType');
+    } finally {
+        PresetHarness::remove($root);
+    }
+});
