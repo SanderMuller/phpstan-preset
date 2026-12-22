@@ -83,7 +83,7 @@ Remove a default with a `without*()` method. Each throws when nothing matches, s
 return Preset::app()
     ->withoutRules([Symplify\PHPStanRules\Rules\NoGlobalConstRule::class])
     ->withoutIncludes(['vendor/hihaho/phpstan-rules/presets/carbon-strict-mode.neon'])
-    ->withParameters(['type_coverage' => ['constant' => 0]])
+    ->withParameters(['cognitive_complexity' => ['function' => 30]])
     ->build();
 ```
 
