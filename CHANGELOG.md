@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## v2.4.3 - 2026-12-22
+
+The preset now brings the PHPUnit and Mockery extensions, and turns on three more type-perfect checks. An app or package can get new errors after this update.
+
+- `phpstan/phpstan-phpunit` and `phpstan/phpstan-mockery` are required packages. Remove them from your own `composer.json`. A project that did not have them also gets the PHPUnit rules and Mockery's types.
+- `type_perfect.no_param_type_removal`, `no_isset_on_object` and `no_empty_on_object` are on. They report a child method that drops a parent's parameter type, and `isset()` or `empty()` on an object where `instanceof` fits.
+
+Turn a check off with:
+
+```php
+->withParameters(['type_perfect' => ['no_isset_on_object' => false]])
+```
+
+**Full Changelog**: https://github.com/SanderMuller/phpstan-preset/compare/v2.4.2...v2.4.3
+
 ## v2.4.2 - 2026-12-22
 
 `Preset::app()` sets more by default. An app can get new errors after this update; packages see no change.
