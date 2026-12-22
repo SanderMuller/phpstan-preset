@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## v2.4.1 - 2026-12-22
+
+Fewer ignores in a package's own `phpstan.php`.
+
+- `Preset::package()` ignores a test's use of the package's own `@internal` API: Pest test files have no namespace, so PHPStan counted every such use as outside the package. The ignore matches only the namespaces in your `autoload.psr-4`, so a test that uses another package's internal API is still reported. Remove your own `*.internalClass` and `*.internalEnum` test ignores; PHPStan reports each one that no longer matches.
+- With orchestra/testbench installed, `Preset::package()` ignores `Cannot call method …() on Application|null` in `tests/*`: Testbench types `$this->app` as nullable.
+- The Larastan bootstrap file falls back to the installed laravel/framework version when `Application` does not autoload yet, so a project can drop its own `phpstan-bootstrap.php` that does the same.
+- Composer now refuses hihaho/phpstan-rules below 4.2. Older releases do not ship the `facade-spy` and `carbon-strict-mode` presets, which the preset then left out without a warning.
+- Requires sandermuller/phpstan-php-config 1.2, so your `phpstan.php` can use its new `withService()`, `withReplacedParameter()`, `withStubFiles()`, `withScanFiles()` and the `messages:` and `count:` arguments of `withIgnoredError()`.
+
+**Full Changelog**: https://github.com/SanderMuller/phpstan-preset/compare/v2.4.0...v2.4.1
+
 ## v2.4.0 - 2026-12-21
 
 First release. One PHPStan setup for Laravel applications and one for Composer packages, written as `phpstan.php`:
