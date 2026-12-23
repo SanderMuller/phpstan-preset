@@ -46,7 +46,7 @@ Each extension is configured only when extension-installer loads it:
 | Extension | What the preset sets |
 |---|---|
 | phpstan-strict-rules | `allRules: true` |
-| type-coverage | 100% return, param, property and constant types; type-perfect `null_over_false`, `narrow_return`, `narrow_param`, `no_param_type_removal`, `no_isset_on_object`, `no_empty_on_object` |
+| type-coverage | 100% return, param, property and constant types; type-perfect `null_over_false`, `narrow_return`, `no_param_type_removal`, `no_isset_on_object`, `no_empty_on_object` |
 | cognitive-complexity | class 80, function 20 |
 | spaze/phpstan-disallowed-calls | the dangerous, execution and insecure call sets |
 | symplify/phpstan-rules | all sets off, 11 hand-picked rules |

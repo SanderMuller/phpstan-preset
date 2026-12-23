@@ -113,7 +113,6 @@ describe('required stack', function (): void {
             'type_perfect' => [
                 'null_over_false' => true,
                 'narrow_return' => true,
-                'narrow_param' => true,
                 'no_param_type_removal' => true,
                 'no_isset_on_object' => true,
                 'no_empty_on_object' => true,
