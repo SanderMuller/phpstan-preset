@@ -26,6 +26,7 @@ final class PresetFactory
         Base::apply($config, $context);
         PackageTests::apply($config, $context);
         RequiredStack::apply($config, $context);
+        PestPlugin::apply($config, $context);
         Symplify::apply($config, $context);
         Laravel::apply($config, $context);
         Hihaho::apply($config, $context);

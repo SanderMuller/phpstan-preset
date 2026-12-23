@@ -68,6 +68,45 @@ describe('symplify/phpstan-rules', function (): void {
     });
 });
 
+describe('pestphp/pest-plugin-phpstan', function (): void {
+    beforeEach(function (): void {
+        PresetHarness::touch($this->root, 'vendor/pestphp/pest-plugin-phpstan/extension.neon', 'tests/Pest.php');
+        file_put_contents($this->root . '/vendor/pestphp/pest-plugin-phpstan/extension.neon', "parameters:\n    pest:\n        configPaths: null\n");
+    });
+
+    it('limits the search for Pest.php to tests', function (Profile $profile): void {
+        expect(PresetHarness::parameters(presetWith($profile, $this->root, ['pestphp/pest-plugin-phpstan'])))
+            ->toHaveKey('pest', ['configPaths' => [$this->root . '/tests']]);
+    })->with([Profile::App, Profile::Package]);
+
+    it('lets a repo add another folder', function (): void {
+        $loaded = [...PresetHarness::REQUIRED_STACK, 'pestphp/pest-plugin-phpstan'];
+        $project = PresetHarness::project($this->root, $loaded);
+        $config = PresetFactory::build(Profile::App, $project, LoadedExtensions::from($loaded, $project))
+            ->withParameters(['pest' => ['configPaths' => ['packages/api/tests']]])
+            ->toArray();
+
+        expect(PresetHarness::parameters($config))->toHaveKey('pest', ['configPaths' => [$this->root . '/tests', 'packages/api/tests']]);
+    });
+
+    it('sets nothing when the plugin is not loaded', function (): void {
+        expect(PresetHarness::parameters(presetWith(Profile::App, $this->root, installed: ['pestphp/pest-plugin-phpstan'])))->not->toHaveKey('pest');
+    });
+
+    it('sets nothing for a plugin version without the parameter', function (): void {
+        file_put_contents($this->root . '/vendor/pestphp/pest-plugin-phpstan/extension.neon', "parameters:\n    scanDirectories:\n        - src\n");
+
+        expect(PresetHarness::parameters(presetWith(Profile::App, $this->root, ['pestphp/pest-plugin-phpstan'])))->not->toHaveKey('pest');
+    });
+
+    it('sets nothing without a tests folder', function (): void {
+        unlink($this->root . '/tests/Pest.php');
+        rmdir($this->root . '/tests');
+
+        expect(PresetHarness::parameters(presetWith(Profile::App, $this->root, ['pestphp/pest-plugin-phpstan'])))->not->toHaveKey('pest');
+    });
+});
+
 it("ignores the internal Blade renderer in an app's boost config only", function (): void {
     $ignore = [
         'identifier' => 'new.internalClass',
