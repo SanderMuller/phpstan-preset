@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## v2.4.7 - 2026-12-23
+
+### Changed
+
+- Limited the `Pest.php` search of `pestphp/pest-plugin-phpstan` 5.3 and later to `tests` (#8).
+  To add a folder with another `Pest.php`:
+  ```php
+  ->withParameters([
+      'pest' => ['configPaths' => ['packages/api/tests']],
+  ])
+  ```
+
+### Fixed
+
+- Fixed slow PHPStan runs in a checkout with many worktrees under `.claude/worktrees` (#8).
+
+**Full changelog:** https://github.com/SanderMuller/phpstan-preset/compare/v2.4.6...v2.4.7
+
 ## v2.4.6 - 2026-12-23
 
 ### Changed
