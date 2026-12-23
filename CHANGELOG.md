@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## v2.4.6 - 2026-12-23
+
+### Changed
+
+- Turned off type-perfect's `narrow_param` by default (#7).
+  PHPStan reports an ignore for `typePerfect.narrowPrivateClassMethodParamType` that no longer matches, so remove it. To keep the rule:
+  ```php
+  ->withParameters([
+      'type_perfect' => ['narrow_param' => true],
+  ])
+  ```
+
+**Full changelog:** https://github.com/SanderMuller/phpstan-preset/compare/v2.4.5...v2.4.6
+
 ## v2.4.5 - 2026-12-23
 
 ### Changed
