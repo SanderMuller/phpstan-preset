@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## v2.4.5 - 2026-12-23
+
+### Changed
+
+- `Preset::app()` now also analyses `.config` and `bootstrap` when they exist, so PHPStan can report new errors there (#6).
+  Apps that call `withPaths()` see no change.
+- `Preset::app()` no longer reports `Model::make()`, with Larastan and with `calebdw/phpstan-laravel` (#6).
+  An inline ignore or baseline entry for this rule now matches nothing. Remove it, or PHPStan reports it.
+- `Preset::app()` now ignores the creation of project-boost-laravel's internal `BladeRenderer` in `.config/boost.php` (#6).
+- Raised the required `sandermuller/phpstan-php-config` to 1.4, which adds `withAdditionalPaths()` and `rawMessage` (#6).
+
+**Full changelog:** https://github.com/SanderMuller/phpstan-preset/compare/v2.4.4...v2.4.5
+
 ## v2.4.4 - 2026-12-22
 
 A new Laravel app now starts with 0 PHPStan errors. `Preset::app()` ignores two errors that Larastan and `calebdw/phpstan-laravel` report in Laravel's own skeleton files:
