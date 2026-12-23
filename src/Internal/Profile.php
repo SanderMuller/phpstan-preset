@@ -18,7 +18,7 @@ enum Profile
     public function paths(): array
     {
         return match ($this) {
-            self::App => ['app', 'config', 'database', 'routes', 'tests'],
+            self::App => ['.config', 'app', 'bootstrap', 'config', 'database', 'routes', 'tests'],
             self::Package => ['src', 'tests', 'workbench'],
         };
     }

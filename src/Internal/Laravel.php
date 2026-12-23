@@ -44,6 +44,14 @@ final class Laravel
         REGEX;
 
     /**
+     * project-boost-laravel marks its renderer @internal, but an app that renders `.blade.php`
+     * skills has to register it in .config/boost.php (dipcatch, hihaho).
+     */
+    public const string BLADE_RENDERER_MESSAGE = <<<'REGEX'
+        #^Instantiation of internal class SanderMuller\\ProjectBoostLaravel\\Rendering\\BladeRenderer\.$#
+        REGEX;
+
+    /**
      * The skeleton's config files call array_filter() without a callback (catalog-tagging).
      */
     private const array SKELETON_CONFIG_FILES = ['config/app.php', 'config/database.php'];
@@ -53,11 +61,16 @@ final class Laravel
         self::skeletonConfig($config, $context);
         self::skeletonTypes($config, $context);
 
+        if ($context->isApp() && $context->exists('.config/boost.php')) {
+            $config->withIgnoredError(identifier: 'new.internalClass', message: self::BLADE_RENDERER_MESSAGE, paths: ['.config/boost.php'], reportUnmatched: false);
+        }
+
         if ($context->isApp() && $context->loads(self::PHPSTAN_LARAVEL)) {
             $config->withParameters(['laravel' => [
                 'modelPropertyType' => true,
                 // Macros on these are called statically too, such as User::someMacro().
                 'staticMacroClasses' => [Model::class, EloquentQueryBuilder::class],
+                'rules' => ['modelMake' => false],
             ]]);
         }
 
@@ -72,6 +85,7 @@ final class Laravel
                 'checkModelAppends' => true,
                 'checkOctaneCompatibility' => false,
                 'checkConfigTypes' => true,
+                'noModelMake' => false,
             ]);
         }
 

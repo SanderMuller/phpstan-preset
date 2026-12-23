@@ -39,7 +39,7 @@ For a Composer package, use `Preset::package()`. Each factory returns a [`PHPSta
 
 ## What the presets set up
 
-Both profiles: level `max`, bleeding edge, `phpstan-baseline.neon` when it exists, `tmpDir` `.cache/phpstan`, a PhpStorm `editorUrl`, `treatPhpDocTypesAsCertain: false`, and the five `checkTooWide…` and `report…` flags that no level turns on. Paths are each of `app`, `config`, `database`, `routes`, `tests` (app) or `src`, `tests`, `workbench` (package) that exists. The app profile excludes `bootstrap/cache` and `.cache`, and sets `projectType: closed`.
+Both profiles: level `max`, bleeding edge, `phpstan-baseline.neon` when it exists, `tmpDir` `.cache/phpstan`, a PhpStorm `editorUrl`, `treatPhpDocTypesAsCertain: false`, and the five `checkTooWide…` and `report…` flags that no level turns on. Paths are each of `.config`, `app`, `bootstrap`, `config`, `database`, `routes`, `tests` (app) or `src`, `tests`, `workbench` (package) that exists. The app profile excludes `bootstrap/cache` and `.cache`, and sets `projectType: closed`.
 
 Each extension is configured only when extension-installer loads it:
 
@@ -50,8 +50,8 @@ Each extension is configured only when extension-installer loads it:
 | cognitive-complexity | class 80, function 20 |
 | spaze/phpstan-disallowed-calls | the dangerous, execution and insecure call sets |
 | symplify/phpstan-rules | all sets off, 11 hand-picked rules |
-| larastan/larastan | app: turns on `checkModelProperties`, `checkModelAppends`, `checkConfigTypes`, `noEnvCallsOutsideOfConfig`. Both: a bootstrap file that defines `LARAVEL_VERSION` when Larastan does not, from `Application::VERSION` or else from the installed laravel/framework version |
-| calebdw/phpstan-laravel | app: `laravel.modelPropertyType: true`, and Eloquent's `Model` and `Builder` in `laravel.staticMacroClasses` |
+| larastan/larastan | app: turns on `checkModelProperties`, `checkModelAppends`, `checkConfigTypes`, `noEnvCallsOutsideOfConfig`, and turns off `noModelMake`. Both: a bootstrap file that defines `LARAVEL_VERSION` when Larastan does not, from `Application::VERSION` or else from the installed laravel/framework version |
+| calebdw/phpstan-laravel | app: `laravel.modelPropertyType: true`, and Eloquent's `Model` and `Builder` in `laravel.staticMacroClasses`, and `laravel.rules.modelMake: false` |
 | hihaho/phpstan-rules | from 4.2: `facade-spy` (with Mockery), `carbon-strict-mode` (with Carbon); app: the named-argument manifest (with hihaho/rector-rules), `routeFiles` and `routeBindingProviders` derived from `routes/` and `app/Providers/`; for an app with the `App\` namespace, `swallowedException`, `unescapedHtml` and (with Livewire) `unlockedLivewireIdProperty` check `App` |
 
 <details>
@@ -66,6 +66,7 @@ Each extension is configured only when extension-installer loads it:
 | `method.nonObject` on Testbench's `Application\|null` `$this->app` in `tests/*` | package with orchestra/testbench |
 | `symplify.noDynamicName` in `tests/*` | symplify |
 | `staticMethod.dynamicCall` on the Eloquent builder and `Request` | Larastan with strict-rules |
+| Creating project-boost-laravel's internal `BladeRenderer` in `.config/boost.php` | app |
 | `arrayFilter.strict` in `config/app.php` and `config/database.php` | app with strict-rules and laravel/framework |
 | `argument.type` on `rtrim(env('APP_URL', ...))` in `config/filesystems.php` | app with Larastan or phpstan-laravel |
 | `method.childReturnType` on a factory's `definition()` with the generated `@return array<string, mixed>` | app with Larastan or phpstan-laravel |
@@ -75,7 +76,7 @@ Each extension is configured only when extension-installer loads it:
 ## What your config still owns
 
 - The optional extensions, such as `larastan/larastan`, `symplify/phpstan-rules` and `hihaho/phpstan-rules`. Require them yourself: extension-installer loads them, and the preset configures the ones in the table above.
-- Paths outside the defaults, with `withPaths()` (replaces) or `withExcludePaths()` (appends).
+- Paths outside the defaults: `withAdditionalPaths()` adds to them, `withPaths()` replaces them, and `withExcludePaths()` excludes.
 - Ignores that name your own classes, files or messages, and your baseline.
 - Exceptions to the 100% type coverage, with `withParameters(['type_coverage' => [...]])`.
 - The opt-in hihaho presets below.

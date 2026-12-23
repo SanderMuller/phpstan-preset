@@ -68,6 +68,22 @@ describe('symplify/phpstan-rules', function (): void {
     });
 });
 
+it("ignores the internal Blade renderer in an app's boost config only", function (): void {
+    $ignore = [
+        'identifier' => 'new.internalClass',
+        'message' => Laravel::BLADE_RENDERER_MESSAGE,
+        'paths' => [$this->root . '/.config/boost.php'],
+        'reportUnmatched' => false,
+    ];
+
+    expect(PresetHarness::ignores(presetWith(Profile::App, $this->root)))->not->toContain($ignore);
+
+    PresetHarness::touch($this->root, '.config/boost.php');
+
+    expect(PresetHarness::ignores(presetWith(Profile::App, $this->root)))->toContain($ignore)
+        ->and(PresetHarness::ignores(presetWith(Profile::Package, $this->root)))->not->toContain($ignore);
+});
+
 describe('larastan/larastan', function (): void {
     it('sets the Larastan parameters for an app', function (): void {
         expect(PresetHarness::parameters(presetWith(Profile::App, $this->root, ['larastan/larastan'])))->toMatchArray([
@@ -76,6 +92,7 @@ describe('larastan/larastan', function (): void {
             'checkModelAppends' => true,
             'checkOctaneCompatibility' => false,
             'checkConfigTypes' => true,
+            'noModelMake' => false,
         ]);
     });
 
@@ -134,7 +151,7 @@ describe('larastan/larastan', function (): void {
 describe('calebdw/phpstan-laravel', function (): void {
     it('sets its model and macro parameters for an app', function (): void {
         expect(PresetHarness::parameters(presetWith(Profile::App, $this->root, ['calebdw/phpstan-laravel']))['laravel'])
-            ->toBe(['modelPropertyType' => true, 'staticMacroClasses' => [Model::class, EloquentQueryBuilder::class]]);
+            ->toBe(['modelPropertyType' => true, 'staticMacroClasses' => [Model::class, EloquentQueryBuilder::class], 'rules' => ['modelMake' => false]]);
     });
 
     it('sets nothing for a package, or when it is not loaded', function (Profile $profile, bool $loaded): void {

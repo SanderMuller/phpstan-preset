@@ -25,7 +25,7 @@
         "phpstan/phpstan-mockery": "^2.0.1",
         "phpstan/phpstan-phpunit": "^2.0.13",
         "phpstan/phpstan-strict-rules": "^2.0",
-        "sandermuller/phpstan-php-config": "^1.3",
+        "sandermuller/phpstan-php-config": "^1.4",
         "spaze/phpstan-disallowed-calls": "^4.9",
         "tomasvotruba/cognitive-complexity": "^1.0",
         "tomasvotruba/type-coverage": "^2.3.6"

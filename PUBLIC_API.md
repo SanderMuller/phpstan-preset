@@ -21,7 +21,7 @@ The parameters of `Preset::app()` and `Preset::package()` do not change in a way
 - `Preset::app(?string $projectRoot = null): PHPStanConfig`: the preset for Laravel applications.
 - `Preset::package(?string $projectRoot = null): PHPStanConfig`: the preset for Composer packages.
 
-Both return `SanderMuller\PhpstanPhpConfig\PHPStanConfig` from `sandermuller/phpstan-php-config`, so that package's public API is part of this one. The preset requires it at `^1.0`; a builder `2.0` comes with a new preset minor version.
+Both return `SanderMuller\PhpstanPhpConfig\PHPStanConfig` from `sandermuller/phpstan-php-config`, so that package's public API is part of this one. The preset requires it at `^1.4`; a builder `2.0` comes with a new preset minor version.
 
 ## Internal (not covered by semver)
 
