@@ -76,7 +76,7 @@ Each extension is configured only when extension-installer loads it:
 ## What your config still owns
 
 - The optional extensions, such as `larastan/larastan`, `symplify/phpstan-rules` and `hihaho/phpstan-rules`. Require them yourself: extension-installer loads them, and the preset configures the ones in the table above.
-- Paths outside the defaults, with `withPaths()` (replaces) or `withExcludePaths()` (appends).
+- Paths outside the defaults: `withAdditionalPaths()` adds to them, `withPaths()` replaces them, and `withExcludePaths()` excludes.
 - Ignores that name your own classes, files or messages, and your baseline.
 - Exceptions to the 100% type coverage, with `withParameters(['type_coverage' => [...]])`.
 - The opt-in hihaho presets below.
