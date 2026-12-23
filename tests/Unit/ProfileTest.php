@@ -48,10 +48,10 @@ describe('base settings', function (): void {
     })->with([Profile::App, Profile::Package]);
 
     it('analyses the app paths that exist', function (): void {
-        PresetHarness::touch($this->root, 'app/A.php', 'routes/web.php', 'tests/ATest.php', 'src/Ignored.php');
+        PresetHarness::touch($this->root, '.config/boost.php', 'app/A.php', 'bootstrap/app.php', 'routes/web.php', 'tests/ATest.php', 'src/Ignored.php');
 
         expect(PresetHarness::parameters(PresetHarness::config(Profile::App, $this->root))['paths'])
-            ->toBe([$this->root . '/app', $this->root . '/routes', $this->root . '/tests']);
+            ->toBe([$this->root . '/.config', $this->root . '/app', $this->root . '/bootstrap', $this->root . '/routes', $this->root . '/tests']);
     });
 
     it('analyses the package paths that exist', function (): void {
