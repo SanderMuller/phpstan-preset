@@ -50,6 +50,7 @@ Each extension is configured only when extension-installer loads it:
 | cognitive-complexity | class 80, function 20 |
 | spaze/phpstan-disallowed-calls | the dangerous, execution and insecure call sets |
 | symplify/phpstan-rules | all sets off, 11 hand-picked rules |
+| pestphp/pest-plugin-phpstan | from 5.3: `pest.configPaths` is `tests`, so the plugin does not search the whole project root, such as `.claude/worktrees`, for `Pest.php` |
 | larastan/larastan | app: turns on `checkModelProperties`, `checkModelAppends`, `checkConfigTypes`, `noEnvCallsOutsideOfConfig`, and turns off `noModelMake`. Both: a bootstrap file that defines `LARAVEL_VERSION` when Larastan does not, from `Application::VERSION` or else from the installed laravel/framework version |
 | calebdw/phpstan-laravel | app: `laravel.modelPropertyType: true`, and Eloquent's `Model` and `Builder` in `laravel.staticMacroClasses`, and `laravel.rules.modelMake: false` |
 | hihaho/phpstan-rules | from 4.2: `facade-spy` (with Mockery), `carbon-strict-mode` (with Carbon); app: the named-argument manifest (with hihaho/rector-rules), `routeFiles` and `routeBindingProviders` derived from `routes/` and `app/Providers/`; for an app with the `App\` namespace, `swallowedException`, `unescapedHtml` and (with Livewire) `unlockedLivewireIdProperty` check `App` |
